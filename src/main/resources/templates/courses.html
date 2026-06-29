@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Courses — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* ── Course Card Grid ── */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .course-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Colorful top banner instead of a photo */
+        .course-card__banner {
+            height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card__banner-icon {
+            width: 48px;
+            height: 48px;
+            color: rgba(255,255,255,0.9);
+            flex-shrink: 0;
+        }
+
+        .course-card__banner-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            line-height: 1.3;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            word-break: break-word;
+        }
+
+        /* Rotating gradient palettes */
+        .banner-0 { background: linear-gradient(135deg, #1e3a5f 0%, #3b82f6 100%); }
+        .banner-1 { background: linear-gradient(135deg, #065f46 0%, #10b981 100%); }
+        .banner-2 { background: linear-gradient(135deg, #4c1d95 0%, #8b5cf6 100%); }
+        .banner-3 { background: linear-gradient(135deg, #7c2d12 0%, #f97316 100%); }
+        .banner-4 { background: linear-gradient(135deg, #1e1b4b 0%, #6366f1 100%); }
+        .banner-5 { background: linear-gradient(135deg, #134e4a 0%, #14b8a6 100%); }
+        .banner-6 { background: linear-gradient(135deg, #831843 0%, #ec4899 100%); }
+        .banner-7 { background: linear-gradient(135deg, #312e81 0%, #3b82f6 100%); }
+
+        .course-card__body {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 0.5rem;
+        }
+
+        .course-card__title {
+            font-size: var(--font-size-base);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .course-card__desc {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+            margin: 0;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .course-card__footer {
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .course-card__tag {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--color-accent);
+            background: rgba(59,130,246,0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-xl);
+        }
+
+        /* Section header with count badge */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin: 0;
+        }
+
+        .count-badge {
+            background: var(--color-accent);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-xl);
+        }
+
+        /* Empty state */
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 4rem 1rem;
+            text-align: center;
+            color: var(--color-text-secondary);
+        }
+        .empty-state__icon { font-size: 3rem; display: block; margin-bottom: 1rem; }
+        .empty-state__text { font-size: var(--font-size-base); }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="navbar__inner">
+        <a class="navbar__brand" href="/dashboard">LearnHub</a>
+
+        <button class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="navbar__links">
+            <a class="navbar__link" href="/dashboard">Dashboard</a>
+            <a class="navbar__link navbar__link--active" href="/courses-page">Browse Courses</a>
+            <a class="navbar__link" href="/my-enrollments">My Enrollments</a>
+            <a class="navbar__link" href="/profile">Profile</a>
+        </div>
+
+        <div class="navbar__right">
+            <form class="navbar__logout-form" action="/logout" method="post">
+                <button type="submit" class="btn btn--ghost btn--sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="page-wrapper">
+
+    <div class="section-header">
+        <h1>Courses</h1>
+        <span class="count-badge" id="courseCountBadge">0</span>
+    </div>
+    <p style="color: var(--color-text-secondary); margin: 0 0 1.5rem;">Pick a course and start learning today.</p>
+
+    <div class="courses-grid" id="courseTable"></div>
+
+</main>
+
+<script>
+(function () {
+    var container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    window.showToast = function (message, type) {
+        var validTypes = ['success', 'error', 'info'];
+        var resolvedType = validTypes.indexOf(type) !== -1 ? type : 'info';
+        if (container.children.length >= 5) container.removeChild(container.firstElementChild);
+        var toast = document.createElement('div');
+        toast.className = 'toast toast--' + resolvedType;
+        toast.setAttribute('role', 'alert');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3000);
+    };
+})();
+
+document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.getElementById('navbar').classList.toggle('navbar--open');
+});
+
+// SVG icons for banners
+const bannerIcons = [
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>`,
+    `<svg class="course-card__banner-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 12 2a10 10 0 0 0-7.07 2.93"/><path d="M4.93 19.07A10 10 0 0 0 12 22a10 10 0 0 0 7.07-2.93"/></svg>`
+];
+
+async function enroll(courseId) {
+    try {
+        const response = await fetch("/enrollments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ course: { id: courseId } })
+        });
+        if (!response.ok) { showToast("Enrollment failed. Please try again.", "error"); return; }
+        showToast("Enrolled successfully!", "success");
+        loadCourses();
+    } catch (e) {
+        showToast("Something went wrong.", "error");
+    }
+}
+
+async function loadCourses() {
+    try {
+        const courseResponse      = await fetch("/courses");
+        const enrollmentResponse  = await fetch("/enrollments");
+        const courses             = await courseResponse.json();
+        const enrollments         = await enrollmentResponse.json();
+        const enrolledCourseIds   = enrollments.map(e => e.course.id);
+
+        const available = courses.filter(c => !enrolledCourseIds.includes(c.id));
+
+        document.getElementById("courseCountBadge").textContent = available.length;
+
+        const grid = document.getElementById("courseTable");
+
+        if (available.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <span class="empty-state__icon">🎉</span>
+                    <p class="empty-state__text">You're enrolled in all available courses!</p>
+                </div>`;
+            return;
+        }
+
+        grid.innerHTML = available.map((course, i) => {
+            const bannerClass = 'banner-' + (i % 8);
+            const icon        = bannerIcons[i % bannerIcons.length];
+            return `
+            <div class="course-card">
+                <div class="course-card__banner ${bannerClass}">
+                    ${icon}
+                </div>
+                <div class="course-card__body">
+                    <h2 class="course-card__title">${course.title}</h2>
+                    <p class="course-card__desc">${course.description}</p>
+                    <div class="course-card__footer">
+                        <span class="course-card__tag">Self-Paced</span>
+                        <button class="btn btn--success btn--sm" onclick="enroll(${course.id})">
+                            Enroll
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+
+    } catch (e) {
+        showToast("Failed to load courses.", "error");
+    }
+}
+
+loadCourses();
+</script>
+
+</body>
+</html>

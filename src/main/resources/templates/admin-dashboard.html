@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="navbar__inner">
+        <a class="navbar__brand" href="/dashboard">LearnHub</a>
+
+        <button class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="navbar__links">
+            <a class="navbar__link navbar__link--active" href="/dashboard">Dashboard</a>
+            <a class="navbar__link" href="/manage-courses">Manage Courses</a>
+            <a class="navbar__link" href="/all-users">All Users</a>
+            <a class="navbar__link" href="/all-enrollments">All Enrollments</a>
+        </div>
+
+        <div class="navbar__right">
+            <form class="navbar__logout-form" action="/logout" method="post">
+                <button type="submit" class="btn btn--ghost btn--sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="page-wrapper">
+
+    <div class="page-header">
+        <h1>Admin Dashboard</h1>
+        <p style="color: var(--color-text-secondary); margin-top: 0.25rem;">Platform overview and management tools.</p>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="grid-stats">
+
+        <div class="stat-card">
+            <svg class="stat-card__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span class="stat-card__value" id="usersCount">0</span>
+            <span class="stat-card__label">Total Users</span>
+        </div>
+
+        <div class="stat-card">
+            <svg class="stat-card__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span class="stat-card__value" id="coursesCount">0</span>
+            <span class="stat-card__label">Total Courses</span>
+        </div>
+
+        <div class="stat-card">
+            <svg class="stat-card__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <line x1="8" y1="6" x2="21" y2="6"/>
+                <line x1="8" y1="12" x2="21" y2="12"/>
+                <line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/>
+                <line x1="3" y1="12" x2="3.01" y2="12"/>
+                <line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+            <span class="stat-card__value" id="enrollmentsCount">0</span>
+            <span class="stat-card__label">Total Enrollments</span>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <h2 style="font-size: var(--font-size-lg); font-weight: 600; margin-bottom: 1rem;">Management</h2>
+    <div class="btn-group">
+        <a href="/manage-courses" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            Manage Courses
+        </a>
+        <a href="/all-users" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            </svg>
+            View Users
+        </a>
+        <a href="/all-enrollments" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            </svg>
+            View Enrollments
+        </a>
+    </div>
+
+</main>
+
+<script>
+document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.getElementById('navbar').classList.toggle('navbar--open');
+});
+
+async function loadStats() {
+    try {
+        const users = await (await fetch("/users/count")).json();
+        document.getElementById("usersCount").innerText = users;
+    } catch (e) {
+        document.getElementById("usersCount").innerText = 0;
+    }
+    try {
+        const courses = await (await fetch("/courses/count")).json();
+        document.getElementById("coursesCount").innerText = courses;
+    } catch (e) {
+        document.getElementById("coursesCount").innerText = 0;
+    }
+    try {
+        const enrollments = await (await fetch("/enrollments/count")).json();
+        document.getElementById("enrollmentsCount").innerText = enrollments;
+    } catch (e) {
+        document.getElementById("enrollmentsCount").innerText = 0;
+    }
+}
+
+loadStats();
+</script>
+
+</body>
+</html>

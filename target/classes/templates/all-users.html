@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Users — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="navbar__inner">
+        <a class="navbar__brand" href="/dashboard">LearnHub</a>
+
+        <button class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="navbar__links">
+            <a class="navbar__link" href="/dashboard">Dashboard</a>
+            <a class="navbar__link" href="/manage-courses">Manage Courses</a>
+            <a class="navbar__link navbar__link--active" href="/all-users">All Users</a>
+            <a class="navbar__link" href="/all-enrollments">All Enrollments</a>
+        </div>
+
+        <div class="navbar__right">
+            <form class="navbar__logout-form" action="/logout" method="post">
+                <button type="submit" class="btn btn--ghost btn--sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="page-wrapper">
+
+    <div class="page-header">
+        <h1>All Users</h1>
+        <p style="color: var(--color-text-secondary); margin-top: 0.25rem;">View all registered users and their roles.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="data-table" aria-label="All Users">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody id="userTable"></tbody>
+        </table>
+    </div>
+
+</main>
+
+<script>
+document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.getElementById('navbar').classList.toggle('navbar--open');
+});
+
+async function loadUsers() {
+    const response = await fetch("/users");
+    const users = await response.json();
+
+    let rows = "";
+    users.forEach(user => {
+        const badgeClass = user.role === 'ROLE_ADMIN' ? 'badge--admin' : 'badge--student';
+        const badgeText  = user.role === 'ROLE_ADMIN' ? 'Admin' : 'Student';
+
+        rows += `
+        <tr>
+            <td style="color: var(--color-text-secondary); font-size: var(--font-size-sm)">${user.id}</td>
+            <td><strong>${user.name}</strong></td>
+            <td style="color: var(--color-text-secondary)">${user.email}</td>
+            <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+        </tr>`;
+    });
+
+    document.getElementById("userTable").innerHTML = rows;
+}
+
+loadUsers();
+</script>
+
+</body>
+</html>

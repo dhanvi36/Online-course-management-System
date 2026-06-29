@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Courses — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="navbar__inner">
+        <a class="navbar__brand" href="/dashboard">LearnHub</a>
+
+        <button class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="navbar__links">
+            <a class="navbar__link" href="/dashboard">Dashboard</a>
+            <a class="navbar__link navbar__link--active" href="/manage-courses">Manage Courses</a>
+            <a class="navbar__link" href="/all-users">All Users</a>
+            <a class="navbar__link" href="/all-enrollments">All Enrollments</a>
+        </div>
+
+        <div class="navbar__right">
+            <form class="navbar__logout-form" action="/logout" method="post">
+                <button type="submit" class="btn btn--ghost btn--sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="page-wrapper">
+
+    <div class="page-header">
+        <h1>Manage Courses</h1>
+        <p style="color: var(--color-text-secondary); margin-top: 0.25rem;">Add, update, or remove courses from the platform.</p>
+    </div>
+
+    <!-- ADD COURSE FORM -->
+    <div class="form-panel">
+        <h2 class="form-panel__title">Add New Course</h2>
+
+        <div class="form-group">
+            <label class="form-label" for="title">Course Title</label>
+            <input class="form-input" id="title" type="text" placeholder="e.g. Introduction to Java">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="description">Description</label>
+            <input class="form-input" id="description" type="text" placeholder="Brief course description">
+        </div>
+
+        <button class="btn btn--primary" onclick="addCourse()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Course
+        </button>
+    </div>
+
+    <!-- COURSES TABLE -->
+    <h2 style="font-size: var(--font-size-lg); font-weight: 600; margin-bottom: 1rem;">All Courses</h2>
+    <div class="table-wrapper">
+        <table class="data-table" aria-label="Course List">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="courseTable"></tbody>
+        </table>
+    </div>
+
+</main>
+
+<script>
+(function () {
+    var container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    window.showToast = function (message, type) {
+        var validTypes = ['success', 'error', 'info'];
+        var resolvedType = validTypes.indexOf(type) !== -1 ? type : 'info';
+        if (container.children.length >= 5) {
+            container.removeChild(container.firstElementChild);
+        }
+        var toast = document.createElement('div');
+        toast.className = 'toast toast--' + resolvedType;
+        toast.setAttribute('role', 'alert');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 3000);
+    };
+})();
+
+document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.getElementById('navbar').classList.toggle('navbar--open');
+});
+
+async function loadCourses() {
+    const response = await fetch("/courses");
+    const data = await response.json();
+
+    let rows = "";
+    data.forEach(course => {
+        rows += `
+        <tr>
+            <td style="color: var(--color-text-secondary); font-size: var(--font-size-sm)">${course.id}</td>
+            <td><input class="form-input--inline" id="title-${course.id}" value="${course.title}"></td>
+            <td><input class="form-input--inline" id="desc-${course.id}" value="${course.description}"></td>
+            <td>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn btn--primary btn--sm" onclick="updateCourse(${course.id})">Update</button>
+                    <button class="btn btn--danger btn--sm" onclick="deleteCourse(${course.id})">Delete</button>
+                </div>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("courseTable").innerHTML = rows;
+}
+
+async function addCourse() {
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+
+    await fetch("/courses/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title, description: description })
+    });
+
+    document.getElementById("title").value = "";
+    document.getElementById("description").value = "";
+    showToast("Course added successfully!", "success");
+    loadCourses();
+}
+
+async function updateCourse(id) {
+    const title = document.getElementById(`title-${id}`).value;
+    const description = document.getElementById(`desc-${id}`).value;
+
+    await fetch(`/courses/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title, description: description })
+    });
+
+    showToast("Course updated!", "success");
+    loadCourses();
+}
+
+async function deleteCourse(id) {
+    await fetch(`/courses/${id}`, { method: "DELETE" });
+    showToast("Course deleted.", "info");
+    loadCourses();
+}
+
+loadCourses();
+</script>
+
+</body>
+</html>

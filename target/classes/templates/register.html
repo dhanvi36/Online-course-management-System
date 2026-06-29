@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-bg">
+
+<div class="auth-card">
+
+    <div class="auth-logo">Learn<span>Hub</span></div>
+    <h1 class="auth-heading">Create your account</h1>
+    <p class="auth-subheading">Join thousands of learners today</p>
+
+    <form id="registerForm">
+
+        <div class="form-group">
+            <label class="form-label" for="name">Full name</label>
+            <input
+                class="form-input"
+                id="name"
+                type="text"
+                placeholder="Jane Doe"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="email">Email address</label>
+            <input
+                class="form-input"
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input
+                class="form-input"
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="role">Account type</label>
+            <select class="form-input" id="role">
+                <option value="ROLE_STUDENT">Student</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full">
+            Create Account
+        </button>
+
+    </form>
+
+    <p class="auth-link">
+        Already have an account? <a href="/login">Sign in</a>
+    </p>
+
+</div>
+
+<script>
+(function () {
+    var container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    window.showToast = function (message, type) {
+        var validTypes = ['success', 'error', 'info'];
+        var resolvedType = validTypes.indexOf(type) !== -1 ? type : 'info';
+        if (container.children.length >= 5) {
+            container.removeChild(container.firstElementChild);
+        }
+        var toast = document.createElement('div');
+        toast.className = 'toast toast--' + resolvedType;
+        toast.setAttribute('role', 'alert');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 3000);
+    };
+})();
+
+document.getElementById("registerForm")
+    .addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const user = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+            role: document.getElementById("role").value
+        };
+
+        try {
+            const response = await fetch("/users", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(user)
+            });
+
+            if (!response.ok) {
+                showToast("Registration failed. Please try again.", "error");
+                return;
+            }
+
+            showToast("Registration successful! Redirecting…", "success");
+            setTimeout(function () { window.location = "/login"; }, 1200);
+        } catch (err) {
+            showToast("Something went wrong. Please try again.", "error");
+        }
+    });
+</script>
+
+</body>
+</html>

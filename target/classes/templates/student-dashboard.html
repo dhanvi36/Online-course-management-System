@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="navbar__inner">
+        <a class="navbar__brand" href="/dashboard">LearnHub</a>
+
+        <button class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="navbar__links">
+            <a class="navbar__link navbar__link--active" href="/dashboard">Dashboard</a>
+            <a class="navbar__link" href="/courses-page">Browse Courses</a>
+            <a class="navbar__link" href="/my-enrollments">My Enrollments</a>
+            <a class="navbar__link" href="/profile">Profile</a>
+        </div>
+
+        <div class="navbar__right">
+            <form class="navbar__logout-form" action="/logout" method="post">
+                <button type="submit" class="btn btn--ghost btn--sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="page-wrapper">
+
+    <div class="page-header">
+        <h1>Student Dashboard</h1>
+        <p style="color: var(--color-text-secondary); margin-top: 0.25rem;">Welcome back! Here's your learning overview.</p>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="grid-stats">
+
+        <div class="stat-card">
+            <svg class="stat-card__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span class="stat-card__value" id="courseCount">0</span>
+            <span class="stat-card__label">Available Courses</span>
+        </div>
+
+        <div class="stat-card">
+            <svg class="stat-card__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <polyline points="9 11 12 14 22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span class="stat-card__value" id="myEnrollments">0</span>
+            <span class="stat-card__label">My Enrollments</span>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <h2 style="font-size: var(--font-size-lg); font-weight: 600; margin-bottom: 1rem;">Quick Actions</h2>
+    <div class="btn-group">
+        <a href="/courses-page" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Browse Courses
+        </a>
+        <a href="/my-enrollments" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="9 11 12 14 22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            My Enrollments
+        </a>
+        <a href="/profile" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Profile
+        </a>
+    </div>
+
+</main>
+
+<script>
+document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.getElementById('navbar').classList.toggle('navbar--open');
+});
+
+async function loadStats() {
+    try {
+        const courses = await (await fetch("/courses/count")).json();
+        document.getElementById("courseCount").innerText = courses;
+    } catch (e) {
+        document.getElementById("courseCount").innerText = 0;
+    }
+    try {
+        const enrollments = await (await fetch("/enrollments/my-count")).json();
+        document.getElementById("myEnrollments").innerText = enrollments;
+    } catch (e) {
+        document.getElementById("myEnrollments").innerText = 0;
+    }
+}
+
+loadStats();
+</script>
+
+</body>
+</html>

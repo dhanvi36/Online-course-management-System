@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="navbar__inner">
+        <a class="navbar__brand" href="/dashboard">LearnHub</a>
+
+        <button class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="navbar__links">
+            <a class="navbar__link" href="/dashboard">Dashboard</a>
+            <a class="navbar__link" href="/courses-page">Browse Courses</a>
+            <a class="navbar__link" href="/my-enrollments">My Enrollments</a>
+            <a class="navbar__link navbar__link--active" href="/profile">Profile</a>
+        </div>
+
+        <div class="navbar__right">
+            <form class="navbar__logout-form" action="/logout" method="post">
+                <button type="submit" class="btn btn--ghost btn--sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="page-wrapper">
+
+    <div class="page-header">
+        <h1>My Profile</h1>
+        <p style="color: var(--color-text-secondary); margin-top: 0.25rem;">Manage your account information.</p>
+    </div>
+
+    <div class="form-panel form-panel--centered">
+        <h2 class="form-panel__title">Account Details</h2>
+
+        <div class="form-group">
+            <label class="form-label" for="name">Full Name</label>
+            <input class="form-input" id="name" type="text" placeholder="Your name">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input class="form-input" id="email" type="text" placeholder="your@email.com">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">New Password</label>
+            <input class="form-input" id="password" type="password" placeholder="Leave blank to keep current">
+        </div>
+
+        <button class="btn btn--primary btn--full" onclick="updateProfile()">
+            Save Changes
+        </button>
+    </div>
+
+</main>
+
+<script>
+(function () {
+    var container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    window.showToast = function (message, type) {
+        var validTypes = ['success', 'error', 'info'];
+        var resolvedType = validTypes.indexOf(type) !== -1 ? type : 'info';
+        if (container.children.length >= 5) {
+            container.removeChild(container.firstElementChild);
+        }
+        var toast = document.createElement('div');
+        toast.className = 'toast toast--' + resolvedType;
+        toast.setAttribute('role', 'alert');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 3000);
+    };
+})();
+
+document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.getElementById('navbar').classList.toggle('navbar--open');
+});
+
+let currentUser = null;
+
+async function loadProfile() {
+    const response = await fetch("/users/me");
+    currentUser = await response.json();
+
+    document.getElementById("name").value = currentUser.name;
+    document.getElementById("email").value = currentUser.email;
+}
+
+loadProfile();
+
+async function updateProfile() {
+    const updatedUser = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+    };
+
+    try {
+        await fetch("/users/" + currentUser.id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedUser)
+        });
+        if (typeof showToast === 'function') {
+            showToast("Profile updated successfully!", "success");
+        } else {
+            alert("Profile Updated Successfully");
+        }
+    } catch (e) {
+        if (typeof showToast === 'function') {
+            showToast("Failed to update profile.", "error");
+        }
+    }
+}
+</script>
+
+</body>
+</html>

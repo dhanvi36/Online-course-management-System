@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Enrollments — LearnHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="navbar__inner">
+        <a class="navbar__brand" href="/dashboard">LearnHub</a>
+
+        <button class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="navbar__links">
+            <a class="navbar__link" href="/dashboard">Dashboard</a>
+            <a class="navbar__link" href="/courses-page">Browse Courses</a>
+            <a class="navbar__link navbar__link--active" href="/my-enrollments">My Enrollments</a>
+            <a class="navbar__link" href="/profile">Profile</a>
+        </div>
+
+        <div class="navbar__right">
+            <form class="navbar__logout-form" action="/logout" method="post">
+                <button type="submit" class="btn btn--ghost btn--sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="page-wrapper">
+
+    <div class="page-header">
+        <h1>My Enrollments</h1>
+        <p style="color: var(--color-text-secondary); margin-top: 0.25rem;">Courses you are currently enrolled in.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="data-table" aria-label="My Enrollments">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Enrollment Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="enrollmentTable"></tbody>
+        </table>
+    </div>
+
+</main>
+
+<script>
+document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.getElementById('navbar').classList.toggle('navbar--open');
+});
+
+async function loadEnrollments() {
+    const response = await fetch("/enrollments");
+    const data = await response.json();
+
+    let rows = "";
+    data.forEach(e => {
+        rows += `
+        <tr>
+            <td><strong>${e.course.title}</strong></td>
+            <td style="color: var(--color-text-secondary)">${e.enrollmentDate}</td>
+            <td>
+                <button class="btn btn--danger btn--sm" onclick="deleteEnrollment(${e.id})">
+                    Unenroll
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    if (rows === "") {
+        rows = `<tr><td colspan="3">
+            <div class="empty-state">
+                <span class="empty-state__icon">📚</span>
+                <p class="empty-state__text">You haven't enrolled in any courses yet.</p>
+                <a class="empty-state__link" href="/courses-page">Browse available courses</a>
+            </div>
+        </td></tr>`;
+    }
+
+    document.getElementById("enrollmentTable").innerHTML = rows;
+}
+
+async function deleteEnrollment(id) {
+    await fetch("/enrollments/" + id, { method: "DELETE" });
+    loadEnrollments();
+}
+
+loadEnrollments();
+</script>
+
+</body>
+</html>
